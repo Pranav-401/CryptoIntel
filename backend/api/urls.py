@@ -1,7 +1,7 @@
-from django.contrib import admin
-from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import CryptoAddressViewSet
 
-urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("api/", include("api.urls")),  # All APIs come from one place
-]
+router = DefaultRouter()
+router.register(r'addresses', CryptoAddressViewSet, basename="cryptoaddress")
+
+urlpatterns = router.urls

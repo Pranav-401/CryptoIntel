@@ -4,4 +4,4 @@ from .models import CryptoAddress
 class CryptoAddressSerializer(serializers.ModelSerializer):
     class Meta:
         model = CryptoAddress
-        fields = "__all__"
+        fields = '__all__'
