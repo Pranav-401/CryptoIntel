@@ -1,18 +1,13 @@
+// src/pages/Login.jsx
 import { useState } from "react";
-import {
-  signInWithEmailAndPassword,
-  signInWithPhoneNumber,
-  signInWithPopup,
-} from "firebase/auth";
-import { auth, setUpRecaptcha, googleProvider } from "../firebase";
+import { signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
+import { auth, googleProvider } from "../firebase";
 import { useNavigate } from "react-router-dom";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState("");
-  const [confirmationResult, setConfirmationResult] = useState(null);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   // Email login
@@ -22,33 +17,7 @@ const Login = () => {
       await signInWithEmailAndPassword(auth, email, password);
       navigate("/dashboard");
     } catch (err) {
-      alert(err.message);
-    }
-  };
-
-  // Phone login (send OTP)
-  const handleSendOTP = async () => {
-    try {
-      const recaptchaVerifier = setUpRecaptcha("recaptcha-container");
-      const result = await signInWithPhoneNumber(
-        auth,
-        phone,
-        recaptchaVerifier
-      );
-      setConfirmationResult(result);
-      alert("OTP sent!");
-    } catch (err) {
-      alert(err.message);
-    }
-  };
-
-  // Verify OTP
-  const handleVerifyOTP = async () => {
-    try {
-      await confirmationResult.confirm(otp);
-      navigate("/dashboard");
-    } catch (err) {
-      alert(err.message);
+      setError(err.message);
     }
   };
 
@@ -58,78 +27,54 @@ const Login = () => {
       await signInWithPopup(auth, googleProvider);
       navigate("/dashboard");
     } catch (err) {
-      alert(err.message);
+      setError(err.message);
     }
   };
 
   return (
-    <div className="max-w-md mx-auto mt-8 p-4 border rounded">
-      <h2 className="text-xl font-bold mb-4">Login with Email</h2>
-      <form onSubmit={handleEmailLogin}>
-        <input
-          type="email"
-          placeholder="Email"
-          className="w-full p-2 mb-2 border"
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          className="w-full p-2 mb-2 border"
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button
-          type="submit"
-          className="bg-blue-600 text-white px-4 py-2 w-full"
-        >
+    <div className="min-h-screen flex justify-center items-center bg-gradient-to-b from-[#0B0F1A] to-[#1B1F2E] p-4">
+      <div className="max-w-md w-full bg-[#121826] p-8 rounded-2xl shadow-xl text-white">
+        <h2 className="text-3xl font-bold mb-6 text-center text-[#00FFE0]">
           Login
-        </button>
-      </form>
+        </h2>
+        {error && <p className="text-red-500 mb-4">{error}</p>}
 
-      <div className="my-4 border-t"></div>
-
-      <h2 className="text-xl font-bold mb-2">Login with Phone</h2>
-      <input
-        type="text"
-        placeholder="+91xxxxxxxxxx"
-        className="w-full p-2 mb-2 border"
-        onChange={(e) => setPhone(e.target.value)}
-      />
-      <button
-        onClick={handleSendOTP}
-        className="bg-green-600 text-white px-4 py-2 w-full mb-2"
-      >
-        Send OTP
-      </button>
-
-      {confirmationResult && (
-        <>
+        {/* Email Login */}
+        <form onSubmit={handleEmailLogin} className="mb-6">
           <input
-            type="text"
-            placeholder="Enter OTP"
-            className="w-full p-2 mb-2 border"
-            onChange={(e) => setOtp(e.target.value)}
+            type="email"
+            placeholder="Email"
+            className="w-full p-3 mb-3 rounded bg-[#1B1F33] focus:outline-none"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            className="w-full p-3 mb-4 rounded bg-[#1B1F33] focus:outline-none"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
           />
           <button
-            onClick={handleVerifyOTP}
-            className="bg-green-500 text-white px-4 py-2 w-full"
+            type="submit"
+            className="w-full bg-[#00FFE0] text-[#0B0F1A] py-3 rounded font-semibold hover:bg-[#00CCAA] transition"
           >
-            Verify OTP
+            Login
           </button>
-        </>
-      )}
+        </form>
 
-      <div className="my-4 border-t"></div>
+        <hr className="border-[#1B1F33] mb-6" />
 
-      <h2 className="text-xl font-bold mb-2">Or sign in with Google</h2>
-      <button
-        onClick={handleGoogleLogin}
-        className="bg-red-500 text-white px-4 py-2 w-full rounded hover:bg-red-600"
-      >
-        Sign in with Google
-      </button>
-
-      <div id="recaptcha-container"></div>
+        {/* Google Login */}
+        <button
+          onClick={handleGoogleLogin}
+          className="w-full bg-red-500 py-3 rounded font-semibold hover:bg-red-600 transition"
+        >
+          Sign in with Google
+        </button>
+      </div>
     </div>
   );
 };

@@ -1,30 +1,28 @@
+// src/components/Navbar.jsx
+import React from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContent";
 
 const Navbar = () => {
-  const { user, logout } = useAuth();
-
   return (
-    <nav className="p-4 bg-blue-700 text-white flex justify-between">
-      <Link to="/">CryptoIntel</Link>
-      <div>
-        {user ? (
-          <>
-            <Link to="/dashboard" className="mr-4">
-              Dashboard
-            </Link>
-            <button onClick={logout} className="bg-red-500 px-2 py-1 rounded">
-              Logout
-            </button>
-          </>
-        ) : (
-          <>
-            <Link to="/login" className="mr-4">
-              Login
-            </Link>
-            <Link to="/signup">Sign Up</Link>
-          </>
-        )}
+    <nav className="fixed w-full bg-[#121826] bg-opacity-90 backdrop-blur-md shadow-md z-50">
+      <div className="max-w-7xl mx-auto flex justify-between items-center py-4 px-6">
+        <Link to="/" className="text-2xl font-bold text-[#00FFE0]">
+          CryptoIntel
+        </Link>
+        <div className="space-x-6">
+          <Link
+            to="/login"
+            className="text-white font-semibold hover:text-[#00FFE0] transition"
+          >
+            Login
+          </Link>
+          <Link
+            to="/signup"
+            className="bg-[#00FFE0] text-[#0B0F1A] px-4 py-2 rounded-lg font-semibold hover:bg-[#00CCAA] transition"
+          >
+            Sign Up
+          </Link>
+        </div>
       </div>
     </nav>
   );
